@@ -1,6 +1,7 @@
 ## Shop: persistent upgrades (soft currency), a rewarded-ad freebie and
 ## in-app purchases. Rebuilds itself whenever balances change. Sections with
-## nothing to show (no shop upgrades, ads disabled) are left out.
+## nothing to show (no shop upgrades, ads disabled, no store connected) are
+## left out; has_content() tells whether anything is left to open the shop for.
 ##
 ## Dependencies: Profile, Store, Ads, UI, SceneManager, Events autoloads
 extends Control
@@ -10,6 +11,12 @@ const FREE_COINS_AMOUNT: int = 100
 const AD_PLACEMENT_FREE_COINS: StringName = &"shop_free_coins"
 
 @onready var _sections: VBoxContainer = %Sections
+
+
+static func has_content() -> bool:
+	var config: GameConfig = GameConfig.get_default()
+	var has_shop_upgrades: bool = config.upgrades.any(func(upgrade: UpgradeData) -> bool: return upgrade.show_in_shop)
+	return has_shop_upgrades or config.ads_enabled or (Store.is_available() and not config.products.is_empty())
 
 
 func _ready() -> void:
@@ -34,6 +41,8 @@ func _rebuild() -> void:
 		var free_row: ShopItemRow = _add_row()
 		free_row.setup(tr("Watch an ad"), "", "+%d ●" % FREE_COINS_AMOUNT, "▶ " + tr("Free Coins"), Ads.is_rewarded_ready())
 		free_row.buy_pressed.connect(_on_free_coins_pressed)
+	if not Store.is_available():
+		return
 	_add_header(tr("Store"))
 	for product: ProductData in Store.get_products():
 		_add_product_row(product)

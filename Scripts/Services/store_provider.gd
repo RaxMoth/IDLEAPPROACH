@@ -15,6 +15,12 @@ func initialize() -> void:
 	pass
 
 
+## @virtual False hides everything that costs real money. The mock can't sell
+## anything in a release build, so players never see prices that lead nowhere.
+func is_available() -> bool:
+	return OS.is_debug_build()
+
+
 ## @virtual Returns true when the purchase succeeded and should be granted.
 func purchase(_product: ProductData) -> bool:
 	UI.show_loading(tr("Connecting to store…"))

@@ -1,6 +1,8 @@
 ## First scene: shows the splash while autoloads finish booting (settings,
 ## savegame, profile), then routes to the main menu — or straight into the
 ## first level when GameConfig.boot_into_first_level is set.
+## The Squire sits exactly where the phone's launch image shows him, so the
+## title simply appears below.
 ## Add first-launch work here (consent dialogs, tutorial routing, SDK init).
 ##
 ## Dependencies: SceneManager, Profile autoloads, LevelBase

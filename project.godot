@@ -10,15 +10,15 @@ config_version=5
 
 [application]
 
-config/name="Base Template"
-config/description="Reusable, mobile-first 2D game foundation."
+config/name="Siege Squad"
+config/description="Idle battler: a hero squad destroys one enemy base after the other."
 config/version="0.1.0"
 run/main_scene="res://Scenes/Boot/Boot.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.0784314, 0.0901961, 0.12549, 1)
-boot_splash/show_image=false
-config/icon="res://icon.svg"
+boot_splash/image="res://Assets/AppIcon/splash.png"
+config/icon="res://Assets/AppIcon/icon_256.png"
 
 [audio]
 
@@ -56,6 +56,7 @@ window/energy_saving/keep_screen_on=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
+window/ios/allow_high_refresh_rate=false
 
 [editor_plugins]
 

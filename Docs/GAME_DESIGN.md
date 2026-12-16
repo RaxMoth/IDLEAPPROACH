@@ -1,4 +1,6 @@
-# Game Design — Idle Base Battle
+# Game Design — Siege Squad
+
+An idle base battle.
 
 The design reference for stats, scaling and upgrades. Every number here lives in a
 resource (`Ressources/campaign.tres`, `Ressources/Heroes/`, `Ressources/Income/`,
@@ -222,7 +224,8 @@ Both are rebuilt at full health for every stage.
 
 **Kills**: monster gold (section 4).
 
-**Income sources**: each fills a timer and pays on its own, including while you're offline.
+**Income sources**: each fills a timer and pays on its own, including while you're
+offline or the app sits in the phone's background (up to 8 hours, paid on return).
 
 ```
 payout = base gold × level × 2^(level / 25) × 1.04^(stage − 1) × gold relic

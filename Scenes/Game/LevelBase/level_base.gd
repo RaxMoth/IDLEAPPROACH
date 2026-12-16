@@ -286,5 +286,7 @@ func _finish(outcome: Types.LevelOutcome) -> void:
 			quit_to_menu()
 
 
+## The app went to the background. Games that lose nothing meanwhile can
+## override this to carry on without the pause menu.
 func _on_app_paused() -> void:
 	pause_level()

@@ -69,7 +69,7 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-text = "Base Template"
+text = "Siege Squad"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -101,6 +101,7 @@ layout_mode = 2
 theme_override_constants/separation = 20
 
 [node name="ShopButton" type="Button" parent="SafeArea/Layout/Buttons/Row"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 100)
 theme_type_variation = &"SecondaryButton"
 text = "Shop"

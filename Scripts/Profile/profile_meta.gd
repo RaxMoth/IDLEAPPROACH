@@ -1,4 +1,6 @@
 ## Session bookkeeping and free-form flags (tutorial seen, rated app, ...).
+## Also measures how long the game did not run, for offline earnings: between
+## two launches and while a phone keeps the app suspended in the background.
 ##
 ## Dependencies: Global autoload
 class_name ProfileMeta
@@ -8,9 +10,15 @@ var first_launch_unix: int = 0
 var last_seen_unix: int = 0
 var session_count: int = 0
 var total_play_seconds: float = 0.0
-## Seconds the player was away since the previous session (computed on load).
+## Seconds the game did not run that nobody has paid for yet: since the
+## previous session, plus every stay in the background. Idle games take them
+## with [method take_offline_seconds].
 var offline_seconds: int = 0
 var flags: Dictionary[StringName, int] = {}
+
+## When the app went to the background (0 = it is in front).
+var _left_unix: int = 0
+var _play_seconds_when_left: float = 0.0
 
 
 func get_save_key() -> StringName:
@@ -43,6 +51,7 @@ func reset() -> void:
 	total_play_seconds = 0.0
 	offline_seconds = 0
 	flags = {}
+	_left_unix = 0
 
 
 ## Called once by Profile after loading.
@@ -52,6 +61,33 @@ func begin_session() -> void:
 	session_count += 1
 	last_seen_unix = now_unix
 	mark_dirty()
+
+
+## The app went to the background. Phones report this twice (focus lost, then
+## paused); only the first one counts.
+func begin_absence() -> void:
+	if _left_unix > 0:
+		return
+	_left_unix = Global.unix_now()
+	_play_seconds_when_left = total_play_seconds
+
+
+## The app is back: adds the time it stood still to [member offline_seconds].
+## Where the game keeps running without focus (desktop), that time was played
+## and is not counted.
+func end_absence() -> void:
+	if _left_unix == 0:
+		return
+	var played_seconds: int = ceili(total_play_seconds - _play_seconds_when_left)
+	offline_seconds += maxi(0, Global.unix_now() - _left_unix - played_seconds)
+	_left_unix = 0
+
+
+## Returns the unpaid offline seconds and clears them, so each is paid once.
+func take_offline_seconds() -> int:
+	var taken_seconds: int = offline_seconds
+	offline_seconds = 0
+	return taken_seconds
 
 
 func is_first_session() -> bool:

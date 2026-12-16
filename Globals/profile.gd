@@ -39,6 +39,8 @@ func _ready() -> void:
 	for module: ProfileModule in _modules:
 		SaveManager.register_section(module.get_save_key(), module.to_dict, module.from_dict)
 	Events.progress_reset.connect(_on_progress_reset)
+	Events.app_paused.connect(meta.begin_absence)
+	Events.app_resumed.connect(meta.end_absence)
 	meta.begin_session()
 
 

@@ -19,6 +19,11 @@ func set_provider(provider: StoreProvider) -> void:
 	_provider.initialize()
 
 
+## False while no real store is connected (release builds without a provider).
+func is_available() -> bool:
+	return _provider.is_available()
+
+
 func get_products() -> Array[ProductData]:
 	return GameConfig.get_default().products
 

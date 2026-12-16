@@ -246,6 +246,7 @@ rewards = Dictionary[StringName, int]({
 
 [resource]
 script = ExtResource("11_hlth3")
+game_title = "Siege Squad"
 boot_into_first_level = true
 currencies = Array[ExtResource("2_uypxx")]([SubResource("Resource_kaqou"), SubResource("Resource_mgk0r"), SubResource("Resource_souls"), SubResource("Resource_keys")])
 idle_currencies = Array[ExtResource("2_uypxx")]([SubResource("Resource_gold")])

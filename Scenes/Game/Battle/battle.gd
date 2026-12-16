@@ -8,7 +8,8 @@
 ## keys from first stage clears, or gems) and stay in the collection for good;
 ## duplicates and destroyed enemy bases give hero shards that buy permanent
 ## stars. Rebirth trades the run for souls that buy permanent relics.
-## Offline gold is paid on return. No tapping needed.
+## Offline gold is paid on return, also when the phone only kept the app in
+## the background. No tapping needed.
 ##
 ## Composition (Battle.tscn):
 ##   Backdrop (BattleBackdrop) — sky / ground in zone colors
@@ -49,8 +50,6 @@ const MINIMAP_REFRESH_SECONDS: float = 0.1
 const FOLLOW_LEAD_DISTANCE: float = 150.0
 ## Higher = the camera catches up faster while following.
 const FOLLOW_SMOOTHING: float = 3.0
-## Offline earnings are paid only once per app session.
-static var offline_earnings_claimed: bool = false
 
 ## World y kept at the bottom edge of the visible battlefield (just above the
 ## menu), so the battle line sits in the same place on every screen shape.
@@ -66,6 +65,7 @@ var campaign: CampaignConfig
 var _enemy_power_refresh_remaining: float = 0.0
 var _minimap_refresh_remaining: float = 0.0
 var _manual_view_remaining: float = 0.0
+var _is_offline_popup_open: bool = false
 
 @onready var stage_director: StageDirector = %StageDirector
 @onready var hero_squad: HeroSquad = %Squad
@@ -89,6 +89,7 @@ func _on_level_setup() -> void:
 	Events.hero_leveled.connect(func(_hero_id: StringName, _level: int) -> void: _refresh_damage_display())
 	Events.upgrade_purchased.connect(func(_upgrade_id: StringName, _level: int) -> void: _on_relics_changed())
 	Events.income_source_leveled.connect(func(_source_id: StringName, _level: int) -> void: _refresh_damage_display())
+	Events.app_resumed.connect(_on_app_resumed)
 	_battle_menu.build(campaign)
 	hero_squad.rebuild()
 	_stage_bar.set_lane_extent(camera.pan_limits.position.x, camera.pan_limits.end.x)
@@ -200,6 +201,20 @@ func is_following() -> bool:
 ## The player moved the view: keep it there for follow_resume_seconds.
 func hold_manual_view() -> void:
 	_manual_view_remaining = follow_resume_seconds
+
+# ============================================
+# APP LIFECYCLE
+# ============================================
+
+## Leaving the app costs nothing here (the time away is paid on return), so
+## the battle carries on instead of greeting the player with the pause menu.
+func _on_app_paused() -> void:
+	pass
+
+
+func _on_app_resumed() -> void:
+	if phase == Phase.PLAYING or phase == Phase.PAUSED:
+		_offer_offline_earnings()
 
 # ============================================
 # STAGE DIRECTOR CALLBACKS (connected in Battle.tscn)
@@ -415,16 +430,15 @@ func _on_relics_changed() -> void:
 
 
 func _offer_offline_earnings() -> void:
-	if offline_earnings_claimed:
-		return
-	offline_earnings_claimed = true
-	var offline_seconds: float = minf(Profile.meta.offline_seconds, campaign.max_offline_hours * 3600.0)
+	var offline_seconds: float = minf(Profile.meta.take_offline_seconds(), campaign.max_offline_hours * 3600.0)
 	var earned_gold: float = floorf(CombatStats.estimate_offline_gold_per_second(Profile.campaign.current_stage) * offline_seconds)
 	if earned_gold < 1.0:
 		return
 	# Granted before the popup so closing the app on it never loses the gold.
 	Profile.idle_wallet.add(Types.CURRENCY_GOLD, earned_gold)
-	if offline_seconds < campaign.min_offline_popup_seconds:
+	if offline_seconds < campaign.min_offline_popup_seconds or _is_offline_popup_open:
 		return
 	var message: String = tr("Your heroes and workers earned %s gold in %s.") % [NumberFormat.compact(earned_gold), NumberFormat.duration_short(offline_seconds)]
+	_is_offline_popup_open = true
 	await UI.confirm(tr("Welcome back!"), message, tr("Collect"), "")
+	_is_offline_popup_open = false

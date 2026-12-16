@@ -8,6 +8,9 @@ examples you don't need, and start building your game instead of the plumbing.
 - **Layout:** 720×1280 portrait, `canvas_items` stretch + `expand` aspect, notch-safe UI
 - **Addon:** [godot_state_charts](addons/godot_state_charts) for entity and level state
 
+**The game on it: Siege Squad**, an idle battler ([Docs/GAME_DESIGN.md](Docs/GAME_DESIGN.md)).
+iPhone builds go to TestFlight through GitHub Actions ([Docs/RELEASE.md](Docs/RELEASE.md)).
+
 Open `project.godot` and press **F5**: boot splash → main menu → level select →
 five playable example games.
 

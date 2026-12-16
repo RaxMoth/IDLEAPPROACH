@@ -74,7 +74,8 @@ Profile.stats.increment(Types.STAT_X) / record_max(id, value)
 Profile.achievements.is_unlocked(id) / get_progress_ratio(achievement)
 Profile.daily_rewards.can_claim() / claim()
 Profile.energy.get_current() / consume(1) / seconds_until_next()
-Profile.meta.set_flag(&"tutorial_done") / has_flag() / offline_seconds
+Profile.meta.set_flag(&"tutorial_done") / has_flag()
+Profile.meta.take_offline_seconds()   # unpaid time away: between launches and while a phone kept the app in the background
 Profile.idle_wallet.add(Types.CURRENCY_GOLD, 1.5e12) / spend() / get_amount()   # float balances
 Profile.campaign.current_stage / advance_stage() / retreat_stage() / rebirth_count
 Profile.hero_stars.is_unlocked(id) / unlock(hero) / get_unlocked_count()     # hero collection, survives rebirth
@@ -131,6 +132,7 @@ Pools are cleared on every scene change.
 if await Ads.show_rewarded(&"revive"): ...
 Ads.maybe_show_interstitial(&"level_end")      # capped, skipped with "no_ads"
 if await Store.purchase(&"gems_small"): ...    # rewards granted automatically
+Store.is_available()                           # false in release builds until a real provider is set; the shop then hides its products
 Analytics.log_event(&"tutorial_step", {"step": 2})
 Ads.set_provider(MyProvider.new())             # swap mock for a real SDK
 ```

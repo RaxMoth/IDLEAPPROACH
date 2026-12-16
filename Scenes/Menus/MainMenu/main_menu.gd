@@ -7,12 +7,14 @@ extends Control
 const SETTINGS_POPUP: PackedScene = preload("res://Scenes/UI/Popups/SettingsPopup/SettingsPopup.tscn")
 const ACHIEVEMENTS_POPUP: PackedScene = preload("res://Scenes/UI/Popups/AchievementsPopup/AchievementsPopup.tscn")
 const REWARD_POPUP: PackedScene = preload("res://Scenes/UI/Popups/RewardPopup/RewardPopup.tscn")
+const SHOP_SCRIPT: GDScript = preload("res://Scenes/Menus/Shop/shop.gd")
 
 var _daily_pulse: Tween
 
 @onready var _title_label: Label = %TitleLabel
 @onready var _subtitle_label: Label = %SubtitleLabel
 @onready var _play_button: Button = %PlayButton
+@onready var _shop_button: Button = %ShopButton
 @onready var _daily_button: Button = %DailyRewardButton
 @onready var _quit_button: Button = %QuitButton
 
@@ -23,6 +25,9 @@ func _ready() -> void:
 	var total_possible_stars: int = config.levels.size() * 3
 	_subtitle_label.text = "★ %d / %d" % [Profile.levels.get_total_stars(), total_possible_stars]
 	_quit_button.visible = Platform.can_quit_app()
+	_shop_button.visible = SHOP_SCRIPT.has_content()
+	# A pulse grows around the button's center, so the containers have to size the buttons first.
+	await get_tree().process_frame
 	TweenFX.pulse_loop(_play_button, 1.04, 1.4)
 	_refresh_daily_button()
 

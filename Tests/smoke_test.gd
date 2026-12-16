@@ -13,6 +13,15 @@ extends Node
 
 const TIMEOUT_FRAMES: int = 900
 
+
+## Stands in for a release build, where the mock store can't sell anything.
+class UnavailableStore:
+	extends StoreProvider
+
+	func is_available() -> bool:
+		return false
+
+
 var _failures: PackedStringArray = []
 var _checks: int = 0
 
@@ -67,6 +76,12 @@ func _test_menus() -> void:
 		_check(await _wait_for_scene(scene_path), "menu loads: " + scene_path)
 	_check(SceneManager.go_back(), "back stack works")
 	await _wait_for_transition()
+	Store.set_provider(UnavailableStore.new())
+	SceneManager.change_scene(config.main_menu_scene)
+	await _wait_for_scene(config.main_menu_scene)
+	var shop_button: Button = get_tree().current_scene.get_node("%ShopButton") as Button
+	_check(not shop_button.visible, "without a store connected the menu hides the empty shop")
+	Store.set_provider(StoreProvider.new())
 
 
 func _test_popups() -> void:
@@ -293,6 +308,37 @@ func _test_art() -> void:
 
 
 ## Names of the saved SoundEffect properties of [param sound_owner].
+## A phone suspends the app instead of closing it: the time away has to be paid
+## once, without the pause menu in between.
+func _test_app_absence(battle: BattleLevel) -> void:
+	Profile.meta.take_offline_seconds()
+	# The tests before this one leave so much gold that an hour's worth would be lost in rounding.
+	var gold_kept: float = Profile.idle_wallet.get_amount(Types.CURRENCY_GOLD)
+	Profile.idle_wallet.reset_currency(Types.CURRENCY_GOLD)
+	Events.app_paused.emit()
+	Events.app_paused.emit()
+	await _frames(20)
+	_check(battle.phase == LevelBase.Phase.PLAYING and not get_tree().paused, "leaving the app doesn't open the pause menu")
+	Events.app_resumed.emit()
+	await _frames(20)
+	_check(not UI.has_open_popup(), "time the game kept running is not paid as offline time")
+	Events.app_paused.emit()
+	# An hour passes while the phone keeps the app suspended.
+	Profile.meta._left_unix -= 3600
+	var gold_before: float = Profile.idle_wallet.get_amount(Types.CURRENCY_GOLD)
+	var expected_gold: float = CombatStats.estimate_offline_gold_per_second(Profile.campaign.current_stage) * 3600.0
+	Events.app_resumed.emit()
+	Events.app_resumed.emit()
+	var gained_gold: float = Profile.idle_wallet.get_amount(Types.CURRENCY_GOLD) - gold_before
+	_check(absf(gained_gold - expected_gold) <= expected_gold * 0.01, "an hour in the background is paid once (%s of %s)" % [NumberFormat.compact(gained_gold), NumberFormat.compact(expected_gold)])
+	await _frames(20)
+	_check(UI.has_open_popup(), "the welcome back popup opens on return")
+	UI.close_top_popup()
+	await _frames(30)
+	_check(not UI.has_open_popup() and battle.phase == LevelBase.Phase.PLAYING, "the battle goes on after the welcome back popup")
+	Profile.idle_wallet.add(Types.CURRENCY_GOLD, gold_kept)
+
+
 func _get_sound_properties(sound_owner: Object) -> PackedStringArray:
 	var property_names: PackedStringArray = []
 	for property: Dictionary in sound_owner.get_property_list():
@@ -458,6 +504,7 @@ func _test_battle() -> void:
 		_check(not get_tree().paused, "closing the monster popup resumes the battle")
 	else:
 		_check(false, "a monster was available to inspect")
+	await _test_app_absence(battle)
 	var stage_after_win: int = Profile.campaign.current_stage
 	battle.player_base.health_component.damage(1.0e300)
 	_check(await _wait_until(func() -> bool: return Profile.campaign.current_stage == stage_after_win - 1), "losing your base drops one stage")
