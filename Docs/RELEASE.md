@@ -1,7 +1,35 @@
 # Release: iPhone and TestFlight
 
-The iPhone build runs on GitHub Actions, so no Mac or Xcode is needed. The workflow starts by
-hand only, and only once its file is on `main`.
+There are two ways to build for the iPhone: with Xcode on a Mac, which is the normal way, or on
+GitHub Actions when no Mac is at hand. Both use the same Godot version and the same export preset.
+
+## On the Mac with Xcode
+
+In the project's folder on the Mac:
+
+| Command | Does | Needs |
+|---|---|---|
+| `Tools/build_ios.sh` | Makes the Xcode project and opens it: connect the iPhone, pick it at the top of the window, press Run | Xcode signed in with your Apple account |
+| `Tools/build_ios.sh upload` | Builds the app and sends it to TestFlight | The same, and the app record below |
+| `Tools/build_ios.sh check` | Builds the app without signing and checks it | Nothing |
+
+- **First time:** install Xcode from the App Store, open it once, then sign in under Xcode →
+  Settings → Accounts. The script asks for your Team ID once and keeps it outside the repository.
+  It downloads Godot and the export templates if the right version is missing (more than 1 GB).
+- **First time on an iPhone:** turn on Settings → Privacy & Security → Developer Mode on the phone.
+  The switch is there once the phone was connected to Xcode.
+  The app from Xcode replaces the one from TestFlight, since both have the same bundle id.
+- It builds the files as they are on the Mac, committed or not. Pull first, and run the smoke test
+  before an upload (see README): the script builds, it does not test.
+- The script works on a copy in `~/Library/Caches/siege-squad-ios`. Changes made in the Xcode
+  project are gone after the next run. The logs are there too.
+- **Build number:** Xcode asks App Store Connect for the next free one at the upload. GitHub uses
+  its own run number, which may then be too low. Raise `config/version` in `project.godot` before
+  going back to GitHub, the numbers start over with each version.
+
+## On GitHub
+
+The workflow starts by hand only, and only once its file is on `main`.
 
 | `iOS TestFlight` ([ios-testflight.yml](../.github/workflows/ios-testflight.yml)) | Makes | Needs |
 |---|---|---|
@@ -10,7 +38,7 @@ hand only, and only once its file is on `main`.
 
 Godot's version and checksums are in [setup-godot/action.yml](../.github/actions/setup-godot/action.yml).
 
-## Running it
+### Running it
 
 GitHub → Actions → **iOS TestFlight** → **Run workflow** → branch `main` → set or clear "Dry run" → **Run workflow**.
 
@@ -24,6 +52,8 @@ GitHub → Actions → **iOS TestFlight** → **Run workflow** → branch `main`
   pick `macos-26-intel` under "Mac to build on": same Xcode, its own queue.
 
 ## One-time setup for TestFlight
+
+Steps 1 to 3 are for both ways, 4 and 5 only for GitHub.
 
 1. Join the [Apple Developer Program](https://developer.apple.com/programs/enroll/) (99 USD a year).
 2. [Register the bundle id](https://developer.apple.com/help/account/identifiers/register-an-app-id/):

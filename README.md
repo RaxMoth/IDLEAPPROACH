@@ -9,7 +9,7 @@ examples you don't need, and start building your game instead of the plumbing.
 - **Addon:** [godot_state_charts](addons/godot_state_charts) for entity and level state
 
 **The game on it: Siege Squad**, an idle battler ([Docs/GAME_DESIGN.md](Docs/GAME_DESIGN.md)).
-iPhone builds go to TestFlight through GitHub Actions ([Docs/RELEASE.md](Docs/RELEASE.md)).
+iPhone builds are made with Xcode on a Mac or on GitHub Actions ([Docs/RELEASE.md](Docs/RELEASE.md)).
 
 Open `project.godot` and press **F5**: boot splash → main menu → level select →
 five playable example games.
@@ -125,6 +125,7 @@ Scripts/
   Input/       Gesture detector
   Utils/       Formatting, tweens, grid, placeholder art, synth SFX
 Tests/         Smoke test and screenshot tool (excluded from exports)
+Tools/         Command line scripts (iPhone build on a Mac), hidden from Godot
 ```
 
 ## License

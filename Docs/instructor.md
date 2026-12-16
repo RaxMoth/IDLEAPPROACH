@@ -40,6 +40,7 @@ res://
 │   ├── Input/       # Gesture detection
 │   └── Utils/       # Helpers and data structures
 ├── Tests/           # Smoke test + screenshot tool (excluded from exports)
+├── Tools/           # Command line scripts, hidden from Godot by .gdignore
 └── addons/
     └── godot_state_charts/   # State chart library — always use this for state management
 ```
