@@ -33,6 +33,7 @@ GitHub → Actions → **iOS TestFlight** → **Run workflow** → branch `main`
    App Store Connect → Apps → **+** → New App → iOS, name, language, the bundle id from step 2, an
    SKU of your choice. The name must be free in the whole App Store; under the icon on the phone
    stands `config/name` of `project.godot`, whatever the record is called.
+   The record is called "Siege Squad: Idle Battle", because "Siege Squad" alone was taken.
 4. [Create an API key](https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api):
    App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys, role
    **Admin** (developers report that lower roles fail with "Cloud signing permission error";
